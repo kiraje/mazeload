@@ -1,12 +1,17 @@
-let serverPort, serverIp, serverProtocol, serverPath, origin;
+let serverPort, serverIp, serverProtocol, serverPath, origin, csrfToken, basicAuthUser, basicAuthPass, sessionId;
 
 
 function pullStoredData(callback) {
-    chrome.storage.sync.get(['serverIp', 'serverPort', 'serverPath', 'serverProtocol'], function(data) {
+    chrome.storage.sync.get(['serverIp', 'serverPort', 'serverPath', 'serverProtocol', 'csrfToken', 'basicAuthUser', 'basicAuthPass', 'sessionId'], function (data) {
         serverIp = data.serverIp || '172.0.0.1';
         serverPort = data.serverPort || 8001;
         serverPath = data.serverPath || '/';
         serverProtocol = data.serverProtocol || 'http';
+        csrfToken = data.csrfToken || '';
+        basicAuthUser = data.basicAuthUser || '';
+        basicAuthPass = data.basicAuthPass || '';
+        sessionId = data.sessionId || '';
+
         origin = `${serverProtocol}://${serverIp}:${serverPort}${serverPath}`;
         if (origin.endsWith('/')) {
             origin = origin.slice(0, origin.length - 1);
@@ -16,7 +21,7 @@ function pullStoredData(callback) {
 }
 
 function isLoggedIn(callback) {
-    getServerStatus(function(success, unauthorized, error, response) {
+    getServerStatus(function (success, unauthorized, error, response) {
         if (callback) {
             callback(success, unauthorized, error, response);
         }
@@ -41,3 +46,20 @@ function setOrigin(ip, port, protocol, path, callback) {
         if (callback) callback();
     });
 }
+
+function setBasicAuth(user, pass) {
+    chrome.storage.sync.set({
+        basicAuthUser: user,
+        basicAuthPass: pass
+    });
+}
+
+function setSessionId(id, callback) {
+    sessionId = id;
+    chrome.storage.sync.set({
+        sessionId: sessionId
+    }, function () {
+        if (callback) callback();
+    });
+}
+

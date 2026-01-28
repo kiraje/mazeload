@@ -28,7 +28,7 @@ function disableSpinner() {
     spinnerDiv.innerHTML = ``;
 }
 
-function setDangerMessage(message, timeout=3000) {
+function setDangerMessage(message, timeout = 3000) {
     if (!message) {
         alertDanger.hidden = true;
         return;
@@ -36,7 +36,7 @@ function setDangerMessage(message, timeout=3000) {
     alertDanger.innerText = message;
     alertDanger.hidden = false;
     if (timeout > 0) {
-        setTimeout(function() {
+        setTimeout(function () {
             alertDanger.hidden = true;
             alertDanger.innerText = '';
         }, timeout);
@@ -53,7 +53,7 @@ function updateLoggedInStatus(callback) {
     loginStatusKODiv.hidden = true;
     loginButton.hidden = true;
     enableSpinner();
-    isLoggedIn(function(loggedIn, unauthorized, error) {
+    isLoggedIn(function (loggedIn, unauthorized, error) {
         disableSpinner();
         loginStatusOKDiv.hidden = !loggedIn;
         loginStatusKODiv.hidden = loggedIn;
@@ -63,7 +63,8 @@ function updateLoggedInStatus(callback) {
         } else {
             loginStatusKODiv.innerHTML += error ? error : `You are not logged in`;
         }
-        loginButton.hidden = !unauthorized;
+        // Always show login button if not logged in
+        loginButton.hidden = loggedIn;
         saveButton.disabled = false;
         if (callback) callback();
     });
@@ -72,11 +73,11 @@ function updateLoggedInStatus(callback) {
 function requestPermission(callback) {
     chrome.permissions.contains({
         origins: [`${origin}/`]
-    }, function(result) {
+    }, function (result) {
         if (!result) {
             chrome.permissions.request({
                 origins: [`${origin}/`]
-            }, function(granted) {
+            }, function (granted) {
                 if (callback) {
                     if (!granted) {
                         alert('Not granting this permission will make the extension unusable.');
@@ -91,7 +92,7 @@ function requestPermission(callback) {
 }
 
 function validHost(str) {
-    let pattern = new RegExp('^((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|'+ // domain name
+    let pattern = new RegExp('^((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|' + // domain name
         '((\\d{1,3}\\.){3}\\d{1,3}))$'); // OR ip (v4) address
     return !!pattern.test(str);
 }
@@ -152,22 +153,23 @@ function updateCurrentURL() {
     currentURL.innerHTML = `${useHTTPSInput.checked ? 'https' : 'http'}://${serverIpInput.value}${portString}${serverPathInput.value}`;
 }
 
-saveButton.onclick = function(ev) {
-    setOrigin(serverIpInput.value, serverPortInput.value, getProtocol(), serverPathInput.value, function() {
-        requestPermission(function(granted) {
+saveButton.onclick = function (ev) {
+    setOrigin(serverIpInput.value, serverPortInput.value, getProtocol(), serverPathInput.value, function () {
+        requestPermission(function (granted) {
             updateLoggedInStatus();
         });
     });
 };
 
-loginButton.onclick = function(ev) {
+loginButton.onclick = function (ev) {
     loginModal.modal('show');
 }
 
-loginButtonModal.onclick = function(ev) {
+loginButtonModal.onclick = function (ev) {
     setDangerMessage('');
-    login(usernameInput.value, passwordInput.value, function(success, error_msg) {
+    login(usernameInput.value, passwordInput.value, function (success, error_msg) {
         if (success) {
+            setBasicAuth(usernameInput.value, passwordInput.value); // Store credentials
             loginModal.modal('hide');
             updateLoggedInStatus();
         } else {
@@ -176,11 +178,11 @@ loginButtonModal.onclick = function(ev) {
     });
 }
 
-$(document).ready(function(){
+$(document).ready(function () {
     $('[data-toggle="tooltip"]').tooltip();
 });
 
-pullStoredData(function() {
+pullStoredData(function () {
     serverIpInput.value = serverIp;
     serverPortInput.value = serverPort;
     serverPathInput.value = serverPath;
