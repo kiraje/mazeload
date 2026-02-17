@@ -3,10 +3,10 @@ let serverPort, serverIp, serverProtocol, serverPath, origin, csrfToken, basicAu
 
 function pullStoredData(callback) {
     chrome.storage.sync.get(['serverIp', 'serverPort', 'serverPath', 'serverProtocol', 'csrfToken', 'basicAuthUser', 'basicAuthPass', 'sessionId'], function (data) {
-        serverIp = data.serverIp || '172.0.0.1';
-        serverPort = data.serverPort || 8001;
+        serverIp = data.serverIp || '127.0.0.1';
+        serverPort = data.serverPort || 8443;
         serverPath = data.serverPath || '/';
-        serverProtocol = data.serverProtocol || 'http';
+        serverProtocol = data.serverProtocol || 'https';
         csrfToken = data.csrfToken || '';
         basicAuthUser = data.basicAuthUser || '';
         basicAuthPass = data.basicAuthPass || '';
